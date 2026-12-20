@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "pairs": {
+      ".read": false,
+      ".write": false,
+      "$code": {
+        ".read": true,
+        ".write": true,
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "names": {
+          "$slot": {
+            ".validate": "($slot == 'omer' || $slot == 'naz') && newData.isString() && newData.val().length <= 20"
+          }
+        },
+        "days": {
+          "$day": {
+            "$slot": {
+              ".validate": "($slot == 'omer' || $slot == 'naz') && newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Özledim</title>
+  <style>
+    :root {
+      --pink-bg-1: #fff0f6;
+      --pink-bg-2: #ffd6e7;
+      --pink-main: #ff4f86;
+      --pink-deep: #e0336b;
+      --text: #6b1f40;
+      --muted: #a2587a;
+      --line: #f3b8cf;
+    }
+
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(170deg, var(--pink-bg-1) 0%, var(--pink-bg-2) 100%);
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    h1 {
+      margin: 8px 0 4px;
+      text-align: center;
+      font-size: 2.1rem;
+      color: var(--pink-deep);
+    }
+
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    h3 { margin: 6px 0 0; font-size: 0.95rem; color: var(--pink-deep); }
+
+    .subtitle { margin: 0 0 20px; text-align: center; color: var(--muted); }
+    .muted { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); }
+    .note { margin: 8px 0 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+
+    .banner {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #fff6d9;
+      color: #7a5b00;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(224, 51, 107, 0.12);
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: var(--pink-main);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.small { padding: 8px 14px; border-radius: 12px; font-size: 0.9rem; }
+    .btn.block { width: 100%; margin-top: 16px; }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+
+    .form { display: grid; gap: 12px; }
+    .form > label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+    .form input[type="text"] {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .choice { margin: 0; padding: 0; border: none; min-width: 0; }
+    .choice legend { padding: 0; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
+    .choice-options { display: flex; gap: 8px; }
+    .choice-options label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border: 2px solid var(--pink-main);
+      border-radius: 999px;
+      color: var(--pink-deep);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .choice-options label:has(input:checked) { background: var(--pink-main); color: #fff; }
+    .choice-options input { accent-color: var(--pink-main); }
+
+    .error { margin: 0; font-size: 0.9rem; color: #b3261e; }
+
+    .code {
+      margin: 12px 0;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--pink-deep);
+      word-break: break-all;
+    }
+    .code.small { margin: 6px 0 10px; font-size: 1.1rem; text-align: left; }
+
+    .who-label {
+      margin: 0 0 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .press-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    #press {
+      width: 200px;
+      height: 200px;
+      border: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff9bbd, var(--pink-main) 60%, var(--pink-deep));
+      box-shadow: 0 14px 30px rgba(224, 51, 107, 0.35);
+      color: #fff;
+      font: inherit;
+      font-size: 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease;
+    }
+
+    #press:active { transform: scale(0.96); }
+
+    #press .heart {
+      display: block;
+      font-size: 3rem;
+      line-height: 1.1;
+    }
+
+    .float-heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      margin: -12px 0 0 -12px;
+      font-size: 1.6rem;
+      pointer-events: none;
+      animation: rise 1s ease-out forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 1; transform: translate(0, 0) scale(1); }
+      to   { opacity: 0; transform: translate(var(--dx, 0px), -130px) scale(1.4); }
+    }
+
+    .today {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .count {
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .count .name { font-size: 0.9rem; color: var(--muted); }
+
+    .count .num {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--pink-deep);
+    }
+
+    .history { margin: 0; padding: 0; list-style: none; }
+
+    .history li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 0.95rem;
+    }
+
+    .history li:last-child { border-bottom: none; }
+
+    .history li span:last-child {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .empty { margin: 0; color: var(--muted); }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--pink-deep);
+    }
+
+    .settings-body { display: grid; gap: 12px; margin-top: 12px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      max-width: 90%;
+      margin: 0;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--pink-deep);
+      color: #fff;
+      font-size: 0.9rem;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+  <!-- Firebase (eşleşme ve canlı senkron için). Ayarlanmazsa uygulama yerel modda çalışır. -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Özledim</h1>
+    <p class="subtitle">Her basış, bir özlem.</p>
+
+    <p class="banner" id="local-banner" hidden></p>
+
+    <!-- Eşleşme ekranı: ilk açılışta -->
+    <div id="pair-screen" hidden>
+      <section class="card">
+        <h2>Kod oluştur</h2>
+        <p class="muted">İlk kez başlıyorsan bunu seç. Kodu oluşturup diğer kişiye göndereceksin.</p>
+        <form id="create-form" class="form">
+          <fieldset class="choice">
+            <legend>Sen kimsin?</legend>
+            <div class="choice-options">
+              <label><input type="radio" name="slot" value="omer" required> Ömer</label>
+              <label><input type="radio" name="slot" value="naz"> Naz</label>
+            </div>
+          </fieldset>
+          <label>Takma adın
+            <input type="text" name="nick" maxlength="20" placeholder="Boş bırakırsan Ömer ya da Naz">
+          </label>
+          <button type="submit" class="btn">Kodu oluştur</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Kod gir</h2>
+        <p class="muted">Kodu zaten aldıysan bunu seç. Telefonunu değiştirdiysen de aynı kodla geri dönebilirsin.</p>
+        <form id="join-form" class="form">
+          <label>Eşleşme kodu
+            <input type="text" name="code" maxlength="19" placeholder="ABCD-EFGH-JKLM" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+          </label>
+          <fieldset class="choice">
+            <legend>Sen kimsin?</legend>
+            <div class="choice-options">
+              <label><input type="radio" name="slot" value="omer" required> Ömer</label>
+              <label><input type="radio" name="slot" value="naz"> Naz</label>
+            </div>
+          </fieldset>
+          <label>Takma adın
+            <input type="text" name="nick" maxlength="20" placeholder="Boş bırakırsan mevcut adın kalır">
+          </label>
+          <p class="error" id="join-error" hidden></p>
+          <button type="submit" class="btn">Bağlan</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Kod oluşturulunca gösterilen ekran -->
+    <section class="card" id="code-screen" hidden>
+      <h2>Eşleşme kodun hazır</h2>
+      <p class="muted">Bu kodu diğer kişiye gönder. Bir daha kod oluşturmana gerek yok.</p>
+      <p class="code" id="code-text"></p>
+      <div class="row">
+        <button type="button" class="btn small" id="code-copy">Kopyala</button>
+        <button type="button" class="btn small" id="code-share">Paylaş</button>
+      </div>
+      <button type="button" class="btn block" id="code-continue">Devam et</button>
+    </section>
+
+    <!-- Ana ekran -->
+    <div id="main-screen" hidden>
+      <p class="who-label" id="me-label"></p>
+
+      <div class="press-wrap">
+        <button id="press" type="button">
+          <span class="heart" aria-hidden="true">💗</span>
+          Özledim
+        </button>
+      </div>
+
+      <section class="card">
+        <h2>Bugün</h2>
+        <div class="today">
+          <div class="count">
+            <div class="name" id="name-omer">Ömer</div>
+            <div class="num" id="count-omer">0</div>
+          </div>
+          <div class="count">
+            <div class="name" id="name-naz">Naz</div>
+            <div class="num" id="count-naz">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Geçmiş (son 30 gün)</h2>
+        <ul class="history" id="history"></ul>
+        <p class="empty" id="history-empty">Henüz geçmiş yok.</p>
+      </section>
+
+      <section class="card">
+        <details id="settings">
+          <summary>Ayarlar</summary>
+          <div class="settings-body">
+            <h3>Takma adlar</h3>
+            <form id="names-form" class="form">
+              <label>Ömer için takma ad
+                <input type="text" name="omer" maxlength="20" required>
+              </label>
+              <label>Naz için takma ad
+                <input type="text" name="naz" maxlength="20" required>
+              </label>
+              <button type="submit" class="btn">Kaydet</button>
+            </form>
+
+            <h3>Eşleşme kodu</h3>
+            <p class="code small" id="my-code"></p>
+            <div class="row">
+              <button type="button" class="btn small" id="main-copy">Kopyala</button>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <p class="note">Kodu sadece karşındaki kişiyle paylaş.</p>
+  </main>
+
+  <p class="toast" id="toast" hidden></p>
+
+  <script>
+    const DEFAULT_NAMES = { omer: 'Ömer', naz: 'Naz' };
+    const SLOTS = ['omer', 'naz'];
+    const KEEP_DAYS = 30;
+    const CODE_LENGTH = 12;
+    const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const DEVICE_KEY = 'ozledim-device';
+    const LOCAL_PAIR_PREFIX = 'ozledim-pair-';
+
+    // Firebase Realtime Database bilgileri. Firebase konsolundan kopyalanınca buraya yapıştırılır.
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBwLhmo-kntZPNWH-ht3JSBxToZv7_L0RI',
+      authDomain: 'ozledim-1c987.firebaseapp.com',
+      databaseURL: 'https://ozledim-1c987-default-rtdb.europe-west1.firebasedatabase.app',
+      projectId: 'ozledim-1c987',
+      storageBucket: 'ozledim-1c987.firebasestorage.app',
+      messagingSenderId: '1043821281669',
+      appId: '1:1043821281669:web:ad407e6f1efc6e304984ec',
+    };
+
+    const dayFormatter = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    let el = {};
+    let backend = null;
+    let online = false;
+    let device = null;       // { code, slot }: bu telefonun eşleşmesi
+    let pair = null;         // { names, days }: eşleşmenin verisi
+    let unsubscribe = null;
+    let showCodeFor = null;  // yeni oluşturulan kod, "Devam et"e kadar gösterilir
+    let toastTimer = null;
+
+    // ---------- Kod ----------
+
+    function makeCode() {
+      const bytes = new Uint32Array(CODE_LENGTH);
+      crypto.getRandomValues(bytes);
+      let code = '';
+      for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length];
+      return code;
+    }
+
+    function formatCode(code) {
+      return code ? code.replace(/(.{4})(?=.)/g, '$1-') : '';
+    }
+
+    function normalizeCode(text) {
+      return text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    // ---------- Tarih ----------
+
+    function dayKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDay(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return dayFormatter.format(new Date(y, m - 1, d));
+    }
+
+    // Bugün dahil son 30 günün ilk gününün anahtarı. Bundan eski günler silinir ve geçmişte gösterilmez.
+    function cutoffKey() {
+      const cutoff = new Date();
+      cutoff.setHours(0, 0, 0, 0);
+      cutoff.setDate(cutoff.getDate() - (KEEP_DAYS - 1));
+      return dayKey(cutoff);
+    }
+
+    function oldDayKeys() {
+      if (!pair) return [];
+      const limit = cutoffKey();
+      return Object.keys(pair.days).filter((key) => key < limit);
+    }
+
+    // ---------- Bu telefonun eşleşmesi ----------
+
+    function loadDevice() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DEVICE_KEY));
+        return d && d.code && SLOTS.includes(d.slot) ? d : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDevice(d) {
+      localStorage.setItem(DEVICE_KEY, JSON.stringify(d));
+    }
+
+    // ---------- Veri katmanı ----------
+
+    function isConfigReady(cfg) {
+      return typeof cfg.databaseURL === 'string'
+        && cfg.databaseURL.startsWith('https://')
+        && !cfg.apiKey.startsWith('BURAYA');
+    }
+
+    // Firebase yoksa aynı arayüzü bu telefonun localStorage'ı ile çalıştırır.
+    function makeLocalBackend() {
+      const listeners = new Map();
+
+      const readPair = (code) => {
+        try {
+          return JSON.parse(localStorage.getItem(LOCAL_PAIR_PREFIX + code)) || null;
+        } catch (e) {
+          return null;
+        }
+      };
+
+      const notify = (code) => {
+        const set = listeners.get(code);
+        if (!set) return;
+        const data = readPair(code) || {};
+        set.forEach((cb) => cb(data));
+      };
+
+      const writePair = (code, data) => {
+        localStorage.setItem(LOCAL_PAIR_PREFIX + code, JSON.stringify(data));
+        notify(code);
+      };
+
+      // Aynı tarayıcının başka sekmesinde yapılan değişiklikleri de yakalar.
+      window.addEventListener('storage', (event) => {
+        if (event.key && event.key.startsWith(LOCAL_PAIR_PREFIX)) {
+          notify(event.key.slice(LOCAL_PAIR_PREFIX.length));
+        }
+      });
+
+      return {
+        async createPair(code, names) {
+          writePair(code, { createdAt: Date.now(), names, days: {} });
+        },
+        async pairExists(code) {
+          return readPair(code) !== null;
+        },
+        subscribe(code, cb) {
+          if (!listeners.has(code)) listeners.set(code, new Set());
+          listeners.get(code).add(cb);
+          cb(readPair(code) || {});
+          return () => listeners.get(code).delete(cb);
+        },
+        async bump(code, day, slot) {
+          const data = readPair(code) || { names: {}, days: {} };
+          data.days = data.days || {};
+          const d = data.days[day] || {};
+          d[slot] = (d[slot] || 0) + 1;
+          data.days[day] = d;
+          writePair(code, data);
+        },
+        async setName(code, slot, name) {
+          const data = readPair(code) || { names: {}, days: {} };
+          data.names = data.names || {};
+          data.names[slot] = name;
+          writePair(code, data);
+        },
+        async prune(code, dayKeys) {
+          const data = readPair(code);
+          if (!data || !data.days) return;
+          dayKeys.forEach((key) => { delete data.days[key]; });
+          writePair(code, data);
+        },
+      };
+    }
+
+    function makeFirebaseBackend() {
+      const db = firebase.database();
+      return {
+        async createPair(code, names) {
+          await db.ref('pairs/' + code).set({
+            createdAt: firebase.database.ServerValue.TIMESTAMP,
+            names,
+          });
+        },
+        async pairExists(code) {
+          const snap = await db.ref('pairs/' + code).once('value');
+          return snap.exists();
+        },
+        subscribe(code, cb) {
+          const ref = db.ref('pairs/' + code);
+          const handler = (snap) => cb(snap.val() || {});
+          ref.on('value', handler, (err) => showToast('Bağlantı hatası: ' + err.message));
+          return () => ref.off('value', handler);
+        },
+        async bump(code, day, slot) {
+          await db.ref(`pairs/${code}/days/${day}/${slot}`).transaction((v) => (v || 0) + 1);
+        },
+        async setName(code, slot, name) {
+          await db.ref(`pairs/${code}/names/${slot}`).set(name);
+        },
+        async prune(code, dayKeys) {
+          const updates = {};
+          dayKeys.forEach((key) => { updates[`days/${key}`] = null; });
+          await db.ref('pairs/' + code).update(updates);
+        },
+      };
+    }
+
+    // ---------- Senkron ----------
+
+    function normalizePair(data) {
+      return {
+        names: { ...DEFAULT_NAMES, ...(data.names || {}) },
+        days: data.days || {},
+      };
+    }
+
+    function startSync() {
+      stopSync();
+      if (!device) return;
+      const code = device.code;
+      unsubscribe = backend.subscribe(code, (data) => {
+        pair = normalizePair(data);
+        const old = oldDayKeys();
+        if (old.length) backend.prune(code, old).catch(() => {});
+        render();
+      });
+    }
+
+    function stopSync() {
+      if (unsubscribe) unsubscribe();
+      unsubscribe = null;
+    }
+
+    function nameOf(slot) {
+      return (pair && pair.names && pair.names[slot]) || DEFAULT_NAMES[slot];
+    }
+
+    function countsFor(key) {
+      const day = (pair && pair.days && pair.days[key]) || {};
+      return { omer: day.omer || 0, naz: day.naz || 0 };
+    }
+
+    // ---------- Ekran ----------
+
+    function render() {
+      const view = !device ? 'pair' : (showCodeFor ? 'code' : 'main');
+      el.pairScreen.hidden = view !== 'pair';
+      el.codeScreen.hidden = view !== 'code';
+      el.mainScreen.hidden = view !== 'main';
+      if (view === 'code') el.codeText.textContent = formatCode(showCodeFor);
+      if (view === 'main') renderMain();
+    }
+
+    function renderMain() {
+      const todayKey = dayKey(new Date());
+      const today = countsFor(todayKey);
+      el.meLabel.textContent = `Sen olarak: ${nameOf(device.slot)}`;
+      el.nameOmer.textContent = nameOf('omer');
+      el.nameNaz.textContent = nameOf('naz');
+      el.countOmer.textContent = today.omer;
+      el.countNaz.textContent = today.naz;
+      el.myCode.textContent = formatCode(device.code);
+      renderHistory(todayKey);
+    }
+
+    function renderHistory(todayKey) {
+      const days = pair ? pair.days : {};
+      const limit = cutoffKey();
+      const keys = Object.keys(days)
+        .filter((key) => key !== todayKey && key >= limit && days[key] && ((days[key].omer || 0) + (days[key].naz || 0)) > 0)
+        .sort()
+        .reverse();
+
+      el.history.innerHTML = '';
+      keys.forEach((key) => {
+        const c = countsFor(key);
+        const li = document.createElement('li');
+        const date = document.createElement('span');
+        date.textContent = formatDay(key);
+        const numbers = document.createElement('span');
+        numbers.textContent = `${nameOf('omer')}: ${c.omer} · ${nameOf('naz')}: ${c.naz}`;
+        li.append(date, numbers);
+        el.history.appendChild(li);
+      });
+      el.historyEmpty.hidden = keys.length > 0;
+    }
+
+    function fillNameInputs() {
+      el.namesForm.elements.omer.value = nameOf('omer');
+      el.namesForm.elements.naz.value = nameOf('naz');
+    }
+
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2500);
+    }
+
+    function showJoinError(message) {
+      el.joinError.textContent = message;
+      el.joinError.hidden = false;
+    }
+
+    function setFormBusy(form, busy) {
+      form.querySelectorAll('button, input').forEach((node) => { node.disabled = busy; });
+    }
+
+    function floatHeart() {
+      const heart = document.createElement('span');
+      heart.className = 'float-heart';
+      heart.textContent = '💗';
+      heart.style.setProperty('--dx', `${Math.round(Math.random() * 80 - 40)}px`);
+      el.press.parentElement.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    }
+
+    // ---------- Eylemler ----------
+
+    async function press() {
+      if (!device) return;
+      if (!pair) pair = normalizePair({});
+      const key = dayKey(new Date());
+      const slot = device.slot;
+      const current = pair.days[key] || {};
+      pair.days[key] = { ...current, [slot]: (current[slot] || 0) + 1 };
+      renderMain();
+      floatHeart();
+      if (navigator.vibrate) navigator.vibrate(30);
+      try {
+        await backend.bump(device.code, key, slot);
+      } catch (err) {
+        showToast('Kaydedilemedi, bağlantını kontrol et');
+      }
+    }
+
+    async function onCreate(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const slot = form.elements.slot.value;
+      const nick = form.elements.nick.value.trim() || DEFAULT_NAMES[slot];
+      const code = makeCode();
+      backend.createPair(code, { ...DEFAULT_NAMES, [slot]: nick })
+        .catch(() => showToast('Kod kaydedilemedi, bağlantını kontrol et'));
+      device = { code, slot };
+      saveDevice(device);
+      showCodeFor = code;
+      form.reset();
+      startSync();
+      render();
+    }
+
+    async function onJoin(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const code = normalizeCode(form.elements.code.value);
+      const slot = form.elements.slot.value;
+      const nick = form.elements.nick.value.trim();
+      el.joinError.hidden = true;
+      if (code.length !== CODE_LENGTH) {
+        showJoinError('Kod 12 karakter olmalı. Harfleri kontrol et.');
+        return;
+      }
+      setFormBusy(form, true);
+      try {
+        const exists = await backend.pairExists(code);
+        if (!exists) {
+          showJoinError('Bu kod bulunamadı. Harfleri kontrol et.');
+          return;
+        }
+        if (nick) backend.setName(code, slot, nick).catch(() => {});
+        device = { code, slot };
+        saveDevice(device);
+        showCodeFor = null;
+        form.reset();
+        startSync();
+        render();
+      } catch (err) {
+        showJoinError('Bağlanılamadı, internetini kontrol et.');
+      } finally {
+        setFormBusy(form, false);
+      }
+    }
+
+    async function onNamesSubmit(event) {
+      event.preventDefault();
+      if (!device) return;
+      const form = event.currentTarget;
+      try {
+        for (const slot of SLOTS) {
+          const value = form.elements[slot].value.trim();
+          if (value && value !== nameOf(slot)) {
+            await backend.setName(device.code, slot, value);
+          }
+        }
+        showToast('Takma adlar kaydedildi');
+      } catch (err) {
+        showToast('Kaydedilemedi, bağlantını kontrol et');
+      }
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Kopyalandı');
+        return;
+      } catch (err) {
+        // Tarayıcı izin vermezse aşağıdaki yedek yöntem denenir.
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      area.remove();
+      showToast(ok ? 'Kopyalandı' : 'Kopyalanamadı, kodu elle seç');
+    }
+
+    async function shareCode(code) {
+      const text = `Özledim eşleşme kodum: ${formatCode(code)}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Özledim', text });
+        } catch (err) {
+          // Paylaşım iptal edildi.
+        }
+        return;
+      }
+      copyText(text);
+    }
+
+    // ---------- Başlangıç ----------
+
+    function init() {
+      el = {
+        pairScreen: document.getElementById('pair-screen'),
+        createForm: document.getElementById('create-form'),
+        joinForm: document.getElementById('join-form'),
+        joinError: document.getElementById('join-error'),
+        codeScreen: document.getElementById('code-screen'),
+        codeText: document.getElementById('code-text'),
+        codeCopy: document.getElementById('code-copy'),
+        codeShare: document.getElementById('code-share'),
+        codeContinue: document.getElementById('code-continue'),
+        mainScreen: document.getElementById('main-screen'),
+        meLabel: document.getElementById('me-label'),
+        press: document.getElementById('press'),
+        countOmer: document.getElementById('count-omer'),
+        countNaz: document.getElementById('count-naz'),
+        nameOmer: document.getElementById('name-omer'),
+        nameNaz: document.getElementById('name-naz'),
+        history: document.getElementById('history'),
+        historyEmpty: document.getElementById('history-empty'),
+        settings: document.getElementById('settings'),
+        namesForm: document.getElementById('names-form'),
+        myCode: document.getElementById('my-code'),
+        mainCopy: document.getElementById('main-copy'),
+        localBanner: document.getElementById('local-banner'),
+        toast: document.getElementById('toast'),
+      };
+
+      const configReady = isConfigReady(FIREBASE_CONFIG);
+      if (configReady && typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        backend = makeFirebaseBackend();
+        online = true;
+      } else {
+        backend = makeLocalBackend();
+        online = false;
+      }
+      el.localBanner.textContent = configReady
+        ? 'Firebase yüklenemedi, internet bağlantını kontrol et. Kayıtlar şimdilik sadece bu cihazda.'
+        : 'Yerel mod: Firebase henüz ayarlanmadı. Kayıtlar sadece bu cihazda tutulur.';
+      el.localBanner.hidden = online;
+
+      el.createForm.addEventListener('submit', onCreate);
+      el.joinForm.addEventListener('submit', onJoin);
+      el.codeCopy.addEventListener('click', () => copyText(formatCode(showCodeFor)));
+      el.codeShare.addEventListener('click', () => shareCode(showCodeFor));
+      el.codeContinue.addEventListener('click', () => { showCodeFor = null; render(); });
+      el.press.addEventListener('click', press);
+      el.mainCopy.addEventListener('click', () => { if (device) copyText(formatCode(device.code)); });
+      el.namesForm.addEventListener('submit', onNamesSubmit);
+      el.settings.addEventListener('toggle', () => { if (el.settings.open) fillNameInputs(); });
+
+      device = loadDevice();
+      if (device) startSync();
+      render();
+
+      setInterval(render, 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
