@@ -243,6 +243,99 @@
       text-align: center;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     }
+    .seen { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .card-note {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .note-hint { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+    .heat-head, .heat {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .heat-head {
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: #fde7f0;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .heat-cell.l1, .swatch.l1 { background: #ffc4da; }
+    .heat-cell.l2, .swatch.l2 { background: #ff94bb; }
+    .heat-cell.l3, .swatch.l3 { background: #ff5e91; color: #fff; }
+    .heat-cell.l4, .swatch.l4 { background: var(--pink-deep); color: #fff; }
+    .heat-cell.heat-today { outline: 2px solid var(--text); outline-offset: 1px; }
+    .heat-empty { visibility: hidden; }
+    .heat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin: 10px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: #fde7f0;
+    }
+
+    .both-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .both-overlay p {
+      margin: 0;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--pink-deep);
+      font-size: 1.3rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(224, 51, 107, 0.3);
+      animation: both-fade 3.5s ease forwards;
+    }
+    .fall-heart {
+      position: fixed;
+      top: -40px;
+      font-size: 1.4rem;
+      pointer-events: none;
+      animation: fall 2.8s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+    }
+    @keyframes both-fade {
+      0%, 75% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fall-heart { display: none; }
+    }
   </style>
   <!-- Firebase (eşleşme ve canlı senkron için). Ayarlanmazsa uygulama yerel modda çalışır. -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
@@ -334,12 +427,37 @@
           <div class="count">
             <div class="name" id="name-omer">Ömer</div>
             <div class="num" id="count-omer">0</div>
+            <p class="seen" id="seen-omer"></p>
+            <p class="card-note" id="note-omer" hidden></p>
           </div>
           <div class="count">
             <div class="name" id="name-naz">Naz</div>
             <div class="num" id="count-naz">0</div>
+            <p class="seen" id="seen-naz"></p>
+            <p class="card-note" id="note-naz" hidden></p>
           </div>
         </div>
+      </section>
+
+      <section class="card">
+        <h2>Kısa not</h2>
+        <form id="note-form" class="form">
+          <label>Karşındakine bir not bırak
+            <input type="text" id="note-input" name="note" maxlength="80" autocomplete="off" placeholder="Bugün aklımdan geçen…">
+          </label>
+          <p class="note-hint">En fazla 80 karakter. Boş gönderirsen notun silinir. <span id="note-count">0/80</span></p>
+          <button type="submit" class="btn">Notu gönder</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Takvim</h2>
+        <p class="muted">Son 30 gün. Koyu renk, o gün daha çok basıldığını gösterir. Bir güne dokunursan sayıları görürsün.</p>
+        <div class="heat-head" aria-hidden="true">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div class="heat" id="heat"></div>
+        <p class="heat-legend">az <span class="swatch"></span><span class="swatch l1"></span><span class="swatch l2"></span><span class="swatch l3"></span><span class="swatch l4"></span> çok</p>
       </section>
 
       <section class="card">
@@ -386,6 +504,9 @@
     const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const DEVICE_KEY = 'ozledim-device';
     const LOCAL_PAIR_PREFIX = 'ozledim-pair-';
+    const BOTH_DAY_KEY = 'ozledim-both-day';
+    const BOTH_WINDOW_MS = 10 * 60 * 1000;
+    const NOTE_MAX = 80;
 
     // Firebase Realtime Database bilgileri. Firebase konsolundan kopyalanınca buraya yapıştırılır.
     const FIREBASE_CONFIG = {
@@ -408,6 +529,8 @@
     let unsubscribe = null;
     let showCodeFor = null;  // yeni oluşturulan kod, "Devam et"e kadar gösterilir
     let toastTimer = null;
+    let lastSeenPress = null; // son görülen basış zamanları (ikiniz de özledi için)
+    let noteDirty = false;    // not kutusunda gönderilmemiş bir yazı var mı
 
     // ---------- Kod ----------
 
@@ -536,6 +659,18 @@
           data.names[slot] = name;
           writePair(code, data);
         },
+        async markPress(code, slot) {
+          const data = readPair(code) || { names: {}, days: {} };
+          data.lastPress = { ...(data.lastPress || {}), [slot]: Date.now() };
+          writePair(code, data);
+        },
+        async setNote(code, slot, text) {
+          const data = readPair(code) || { names: {}, days: {} };
+          data.notes = { ...(data.notes || {}) };
+          if (text) data.notes[slot] = text;
+          else delete data.notes[slot];
+          writePair(code, data);
+        },
         async prune(code, dayKeys) {
           const data = readPair(code);
           if (!data || !data.days) return;
@@ -570,6 +705,14 @@
         async setName(code, slot, name) {
           await db.ref(`pairs/${code}/names/${slot}`).set(name);
         },
+        async markPress(code, slot) {
+          await db.ref(`pairs/${code}/lastPress/${slot}`).set(firebase.database.ServerValue.TIMESTAMP);
+        },
+        async setNote(code, slot, text) {
+          const ref = db.ref(`pairs/${code}/notes/${slot}`);
+          if (text) await ref.set(text);
+          else await ref.remove();
+        },
         async prune(code, dayKeys) {
           const updates = {};
           dayKeys.forEach((key) => { updates[`days/${key}`] = null; });
@@ -584,18 +727,37 @@
       return {
         names: { ...DEFAULT_NAMES, ...(data.names || {}) },
         days: data.days || {},
+        lastPress: data.lastPress || {},
+        notes: data.notes || {},
       };
+    }
+
+    // Bir kişinin son basış zamanı (ms) ya da null.
+    function pressedAt(slot) {
+      const at = pair && pair.lastPress ? pair.lastPress[slot] : null;
+      return typeof at === 'number' ? at : null;
+    }
+
+    // Bir kişinin kayıtlı notu ya da boş metin.
+    function noteOf(slot) {
+      const text = pair && pair.notes ? pair.notes[slot] : '';
+      return typeof text === 'string' ? text : '';
     }
 
     function startSync() {
       stopSync();
       if (!device) return;
       const code = device.code;
+      lastSeenPress = null;
       unsubscribe = backend.subscribe(code, (data) => {
+        const before = lastSeenPress;
         pair = normalizePair(data);
+        lastSeenPress = { omer: pressedAt('omer'), naz: pressedAt('naz') };
         const old = oldDayKeys();
         if (old.length) backend.prune(code, old).catch(() => {});
         render();
+        // İlk yüklemede kutlama yok. Yalnızca birinin basışı canlı değiştiğinde bakılır.
+        if (before && SLOTS.some((slot) => before[slot] !== lastSeenPress[slot])) checkTogether();
       });
     }
 
@@ -624,6 +786,81 @@
       if (view === 'main') renderMain();
     }
 
+    // Son basıştan beri geçen süre.
+    function timeAgo(ms) {
+      const minutes = Math.floor(Math.max(0, Date.now() - ms) / 60000);
+      if (minutes < 1) return 'az önce';
+      if (minutes < 60) return `${minutes} dakika önce`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} saat önce`;
+      return `${Math.floor(hours / 24)} gün önce`;
+    }
+
+    function countsText(key) {
+      const c = countsFor(key);
+      return `${nameOf('omer')}: ${c.omer} · ${nameOf('naz')}: ${c.naz}`;
+    }
+
+    // Notu kırpar: en fazla 80 karakter, baştaki ve sondaki boşluklar gider, yarım emoji kalmaz.
+    function clipNote(text) {
+      let note = text.trim();
+      if (note.length > NOTE_MAX) note = note.slice(0, NOTE_MAX);
+      if (/[\uD800-\uDBFF]$/.test(note)) note = note.slice(0, -1);
+      return note;
+    }
+
+    // Kartın altındaki "X dakika önce özledi" satırı ile o kişinin son notu.
+    function renderCard(slot) {
+      const at = pressedAt(slot);
+      el.seen[slot].textContent = at === null
+        ? `${nameOf(slot)} henüz özlemedi`
+        : `${nameOf(slot)} ${timeAgo(at)} özledi`;
+      const note = noteOf(slot);
+      el.cardNote[slot].textContent = note ? `“${note}”` : '';
+      el.cardNote[slot].hidden = !note;
+    }
+
+    // Kutuda yazı yoksa her zaman bu telefondaki kayıtlı not gösterilir.
+    function renderNoteForm() {
+      if (!noteDirty) el.noteInput.value = noteOf(device.slot);
+      el.noteCount.textContent = `${el.noteInput.value.length}/${NOTE_MAX}`;
+    }
+
+    // Son 30 günün takvimi. En çok basılan gün en koyu renk olur, bugün çerçevelenir.
+    function renderHeat(todayKey) {
+      const start = new Date();
+      start.setHours(12, 0, 0, 0);
+      const days = [];
+      for (let i = KEEP_DAYS - 1; i >= 0; i--) {
+        const date = new Date(start);
+        date.setDate(start.getDate() - i);
+        const key = dayKey(date);
+        const c = countsFor(key);
+        days.push({ key, date, total: c.omer + c.naz });
+      }
+      const max = Math.max(0, ...days.map((d) => d.total));
+      const offset = (days[0].date.getDay() + 6) % 7; // hafta Pazartesi'den başlar
+
+      el.heat.innerHTML = '';
+      for (let i = 0; i < offset; i++) {
+        const spacer = document.createElement('span');
+        spacer.className = 'heat-empty';
+        el.heat.appendChild(spacer);
+      }
+      days.forEach((d) => {
+        const level = d.total && max ? Math.min(4, Math.ceil((d.total / max) * 4)) : 0;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'heat-cell'
+          + (level ? ` l${level}` : '')
+          + (d.key === todayKey ? ' heat-today' : '');
+        cell.textContent = d.date.getDate();
+        cell.dataset.info = `${formatDay(d.key)}: ${countsText(d.key)}`;
+        cell.setAttribute('aria-label', cell.dataset.info);
+        el.heat.appendChild(cell);
+      });
+    }
+
     function renderMain() {
       const todayKey = dayKey(new Date());
       const today = countsFor(todayKey);
@@ -632,6 +869,9 @@
       el.nameNaz.textContent = nameOf('naz');
       el.countOmer.textContent = today.omer;
       el.countNaz.textContent = today.naz;
+      SLOTS.forEach((slot) => renderCard(slot));
+      renderNoteForm();
+      renderHeat(todayKey);
       el.myCode.textContent = formatCode(device.code);
       renderHistory(todayKey);
     }
@@ -646,16 +886,51 @@
 
       el.history.innerHTML = '';
       keys.forEach((key) => {
-        const c = countsFor(key);
         const li = document.createElement('li');
         const date = document.createElement('span');
         date.textContent = formatDay(key);
         const numbers = document.createElement('span');
-        numbers.textContent = `${nameOf('omer')}: ${c.omer} · ${nameOf('naz')}: ${c.naz}`;
+        numbers.textContent = countsText(key);
         li.append(date, numbers);
         el.history.appendChild(li);
       });
       el.historyEmpty.hidden = keys.length > 0;
+    }
+
+    // İki telefon da 10 dakika içinde basmışsa, bu telefonda günde bir kez kutla.
+    function checkTogether() {
+      const omer = pressedAt('omer');
+      const naz = pressedAt('naz');
+      if (omer === null || naz === null) return;
+      if (Math.abs(omer - naz) > BOTH_WINDOW_MS) return;
+      const today = dayKey(new Date());
+      try {
+        if (localStorage.getItem(BOTH_DAY_KEY) === today) return;
+        localStorage.setItem(BOTH_DAY_KEY, today);
+      } catch (err) {
+        // Depolama kapalıysa kutlama yine gösterilir, yalnızca günde bir sınır tutulamaz.
+      }
+      celebrate();
+    }
+
+    function celebrate() {
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      const layer = document.createElement('div');
+      layer.className = 'both-overlay';
+      const text = document.createElement('p');
+      text.textContent = '💗 İkiniz de özledi! 💗';
+      layer.appendChild(text);
+      for (let i = 0; i < 24; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'fall-heart';
+        heart.textContent = '💗';
+        heart.style.left = `${Math.round(Math.random() * 100)}vw`;
+        heart.style.animationDelay = `${(Math.random() * 0.8).toFixed(2)}s`;
+        heart.style.fontSize = `${(1 + Math.random()).toFixed(2)}rem`;
+        layer.appendChild(heart);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 3500);
     }
 
     function fillNameInputs() {
@@ -697,11 +972,16 @@
       const slot = device.slot;
       const current = pair.days[key] || {};
       pair.days[key] = { ...current, [slot]: (current[slot] || 0) + 1 };
+      pair.lastPress = { ...pair.lastPress, [slot]: Date.now() };
       renderMain();
       floatHeart();
       if (navigator.vibrate) navigator.vibrate(30);
+      checkTogether();
       try {
-        await backend.bump(device.code, key, slot);
+        await Promise.all([
+          backend.bump(device.code, key, slot),
+          backend.markPress(device.code, slot),
+        ]);
       } catch (err) {
         showToast('Kaydedilemedi, bağlantını kontrol et');
       }
@@ -772,6 +1052,27 @@
       }
     }
 
+    async function onNoteSubmit(event) {
+      event.preventDefault();
+      if (!device) return;
+      const text = clipNote(el.noteInput.value);
+      el.noteInput.value = text;
+      el.noteInput.blur();
+      noteDirty = false;
+      if (!pair) pair = normalizePair({});
+      const notes = { ...pair.notes };
+      if (text) notes[device.slot] = text;
+      else delete notes[device.slot];
+      pair.notes = notes;
+      renderMain();
+      try {
+        await backend.setNote(device.code, device.slot, text);
+        showToast(text ? 'Notun gönderildi' : 'Notun silindi');
+      } catch (err) {
+        showToast('Kaydedilemedi, bağlantını kontrol et');
+      }
+    }
+
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -830,6 +1131,12 @@
         countNaz: document.getElementById('count-naz'),
         nameOmer: document.getElementById('name-omer'),
         nameNaz: document.getElementById('name-naz'),
+        seen: { omer: document.getElementById('seen-omer'), naz: document.getElementById('seen-naz') },
+        cardNote: { omer: document.getElementById('note-omer'), naz: document.getElementById('note-naz') },
+        noteForm: document.getElementById('note-form'),
+        noteInput: document.getElementById('note-input'),
+        noteCount: document.getElementById('note-count'),
+        heat: document.getElementById('heat'),
         history: document.getElementById('history'),
         historyEmpty: document.getElementById('history-empty'),
         settings: document.getElementById('settings'),
@@ -862,6 +1169,15 @@
       el.press.addEventListener('click', press);
       el.mainCopy.addEventListener('click', () => { if (device) copyText(formatCode(device.code)); });
       el.namesForm.addEventListener('submit', onNamesSubmit);
+      el.noteForm.addEventListener('submit', onNoteSubmit);
+      el.noteInput.addEventListener('input', () => {
+        noteDirty = true;
+        el.noteCount.textContent = `${el.noteInput.value.length}/${NOTE_MAX}`;
+      });
+      el.heat.addEventListener('click', (event) => {
+        const cell = event.target.closest('.heat-cell');
+        if (cell) showToast(cell.dataset.info);
+      });
       el.settings.addEventListener('toggle', () => { if (el.settings.open) fillNameInputs(); });
 
       device = loadDevice();

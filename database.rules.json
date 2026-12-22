@@ -21,6 +21,16 @@
             }
           }
         },
+        "lastPress": {
+          "$slot": {
+            ".validate": "($slot == 'omer' || $slot == 'naz') && newData.isNumber()"
+          }
+        },
+        "notes": {
+          "$slot": {
+            ".validate": "($slot == 'omer' || $slot == 'naz') && newData.isString() && newData.val().length <= 80"
+          }
+        },
         "$other": {
           ".validate": false
         }
